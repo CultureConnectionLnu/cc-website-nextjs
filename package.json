@@ -45,6 +45,7 @@
 		"better-sqlite3": "^13.0.3",
 		"canvas-confetti": "^1.9.4",
 		"crypto-js": "^4.2.0",
+		"discord-interactions": "^4.4.0",
 		"embla-carousel-autoplay": "^8.6.0",
 		"embla-carousel-react": "^8.6.0",
 		"framer-motion": "^12.38.0",
