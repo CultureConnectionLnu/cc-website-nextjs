@@ -1,25 +1,56 @@
 import {
 	InteractionResponseType,
+	InteractionType,
 	MessageComponentTypes,
 	type MessageComponent,
 } from "discord-interactions";
-import z, { ZodLazy } from "zod";
 
 export type Command = {
 	name: string;
-	description: string;
+    description: string;
+    allowedRoles: string[];
 	action: (i: InteractionRequest) => InteractionResponse;
 };
 
-export type InteractionRequest = {};
-export const InteractionResponse = z.object({
-	type: z.enum(
-		Object.values(InteractionResponseType) as [`${InteractionResponseType}`],
-	),
-	data: z.object({
-		content: z.string().trim().min(1).max(2000),
-	}),
-});
+export type InteractionRequest = PingInteraction | CommandInteraction
+
+export type PingInteraction = {
+    type: InteractionType.PING,
+}
+
+export type CommandInteraction = {
+    type: InteractionType.APPLICATION_COMMAND,
+    data: {
+        id: string,
+        name: string,
+        type: ApplicationCommandType,
+        resolved?: {},
+        options?: {}[],
+        guild_id?: string,
+        target_id?: string,
+    }
+}
+
+export enum ApplicationCommandType {
+    CHAT_INPUT = 1,
+    USER = 2,
+    MESSAGE = 3,
+    PRIMARY_ENTRY_POINT = 4,
+}
+
+export type ResolvedData = {
+    
+}
+
+export type DiscordUser = {
+    id: string,
+    username: string,
+    discriminator: string,
+}
+
+export type ServerMember = {
+    roles: string[];
+}
 
 export type InteractionResponse = {
 	type: InteractionResponseType;
