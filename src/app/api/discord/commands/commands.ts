@@ -1,6 +1,5 @@
 import { InteractionResponseType } from "discord-interactions";
 import { type InteractionResponse, type Command } from "./types";
-import { da } from "zod/v4/locales";
 
 export const everyone = process.env.DISCORD_GUILD_ID!;
 
