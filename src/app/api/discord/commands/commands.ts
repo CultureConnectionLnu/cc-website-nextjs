@@ -1,7 +1,19 @@
 import { InteractionResponseType } from "discord-interactions";
-import { type InteractionResponse, type Command } from "./types";
+import { type Command, MessageFlag } from "./types";
 
-export const everyone = process.env.DISCORD_GUILD_ID!;
+const guild_id = process.env.DISCORD_GUILD_ID!;
+const everyone = guild_id;
+
+export const Ping: Command = {
+    name: "ping",
+    description: "Responds with pong. Checks that the bot is alive.",
+    allowedRoles: [everyone],
+    action: (_i) => {
+        return {
+            content: "pong!"
+        }
+    },
+};
 
 export const Help: Command = {
 	name: "help",
@@ -14,26 +26,9 @@ export const Help: Command = {
         const helpString = `## Commands:\n${cmdStrings}`;
 		
         return {
-        	type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        	data: {
-        		content: helpString,
-        	},
-        } satisfies InteractionResponse;
+       		content: helpString,
+       	}
 	},
-};
-
-export const Ping: Command = {
-    name: "ping",
-    description: "Responds with pong. Checks that the bot is alive.",
-    allowedRoles: [everyone],
-    action: (_i) => {
-        return {
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-                content: "pong!"
-            }
-        } satisfies InteractionResponse;
-    },
 };
 
 export const Debug: Command = {
@@ -42,10 +37,7 @@ export const Debug: Command = {
     allowedRoles: [everyone],
     action: (i) => {
         return {
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-                content: `Debug information:\n`
-            },
+            content: `Debug information:\nDate: ${new Date(Date.now())}`
         }
     }
 }
@@ -54,12 +46,10 @@ export const ScheduledMessages: Command = {
     name: "scheduled-messages",
     description: "Displays all of the currently scheduled messages.",
     allowedRoles: [everyone],
-    action: (i) => {
+    placeholderText: "Fetching scheduled messages...",
+    deferredAction: (i) => {
         return {
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-                content: ""
-            }
+            
         }
     }
 }

@@ -4,11 +4,23 @@ import {
     type MessageComponent,
 } from "discord-interactions";
 
-export type Command = {
+/* --- Command types --- */
+
+export type Command = SyncCommand | DeferredCommand;
+
+export type SyncCommand = {
     name: string;
     description: string;
     allowedRoles: string[];
-    action: (i: InteractionRequest) => InteractionResponse;
+    action: (i: InteractionRequest) => ResponseData;
+};
+
+export type DeferredCommand = {
+    name: string;
+    description: string;
+    allowedRoles: string[];
+    placeholderText: string;
+    deferredAction: (i: InteractionRequest) => ResponseData;
 };
 
 /* --- Interaction Request Types --- */
@@ -51,17 +63,19 @@ export type ServerMember = {
 
 /* --- Interaction Response Types --- */
 
-export interface InteractionResponse {
+export type InteractionResponse = {
     type: InteractionResponseType;
-    data: {
-        tts?: boolean;
-        content?: string;
-        flags: MessageFlag;
-        components?: MessageComponent[];
-    };
+    data?: ResponseData;
 }
 
-type MessageFlag = typeof MessageFlag[keyof typeof MessageFlag];
+export type ResponseData = {
+    tts?: boolean;
+    content?: string;
+    flags?: MessageFlag;
+    components?: MessageComponent[];
+};
+
+type MessageFlag = (typeof MessageFlag)[keyof typeof MessageFlag];
 
 export const MessageFlag = {
     CROSSPOSTED: 1 << 0,
@@ -78,15 +92,3 @@ export const MessageFlag = {
     HAS_SNAPSHOT: 1 << 14,
     IS_COMPONENTS_V2: 1 << 15,
 } as const;
-
-export class DeferredMessage implements InteractionResponse {
-    type: InteractionResponseType =
-        InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE;
-    data: InteractionResponse["data"] = {
-        flags: MessageFlag.EPHEMERAL,
-    };
-
-    constructor(data: InteractionResponse["data"]) {
-        this.data = data;
-    }
-}
