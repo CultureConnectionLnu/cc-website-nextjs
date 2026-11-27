@@ -1,5 +1,4 @@
-import { InteractionResponseType } from "discord-interactions";
-import { type Command, MessageFlag } from "./types";
+import { type Command } from "./types";
 
 const guild_id = process.env.DISCORD_GUILD_ID!;
 const everyone = guild_id;
