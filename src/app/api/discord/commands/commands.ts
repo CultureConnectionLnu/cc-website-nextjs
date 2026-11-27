@@ -49,7 +49,7 @@ export const ScheduledMessages: Command = {
     placeholderText: "Fetching scheduled messages...",
     deferredAction: (i) => {
         return {
-            
+            content: "No scheduled messages at this time"
         }
     }
 }
