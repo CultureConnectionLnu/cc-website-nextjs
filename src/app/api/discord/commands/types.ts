@@ -32,9 +32,16 @@ export type PingInteraction = {
 };
 
 export type CommandInteraction = {
-	type: InteractionType.APPLICATION_COMMAND;
+    type: InteractionType.APPLICATION_COMMAND;
+    id: string;
+    application_id: string;
+    channel_id: string;
+    token: string;
+    user?: DiscordUser;
+    member?: ServerMember;
 	data: {
-		id: string;
+        id: string;
+        
 		name: string;
 		type: ApplicationCommandType;
 		resolved?: {};

@@ -25,20 +25,25 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({ type: InteractionType.PING });
 		case InteractionType.APPLICATION_COMMAND: {
 			const response = handleCommand(request);
-			return response
-				? NextResponse.json(response)
-				: NextResponse.json({ error: "command not found" }, { status: 404 });
+			return response instanceof NextResponse
+				? response
+				: NextResponse.json(response)
 		}
 	}
 }
 
 function handleCommand(
 	request: CommandInteraction,
-): InteractionResponse | undefined {
+): InteractionResponse | NextResponse {
 	const command = Commands.find((c) => c.name === request.data.name);
 	if (!command) {
-		return undefined;
-	}
+		return NextResponse.json({ error: "command not found" }, { status: 404 });
+    }
+    const callerCanUseCommand = command.allowedRoles.some((allowed) => request.member?.roles.includes(allowed))
+    if (!callerCanUseCommand) {
+        return NextResponse.json({}, { status: 403 })
+    }
+    
 	if ("action" in command) {
 		return {
 			type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -46,7 +51,7 @@ function handleCommand(
 		};
 	}
 	if ("deferredAction" in command) {
-		const interactionUrl = `https://discord.com/api/v10/webhooks/${DISCORD_APP_ID}/${request.data.id}/messages/@original`;
+		const interactionUrl = `https://discord.com/api/v10/webhooks/${DISCORD_APP_ID}/${request.token}/messages/@original`;
 		after(() => {
 			const data = command.deferredAction(request);
 			fetch(interactionUrl, {
@@ -62,7 +67,9 @@ function handleCommand(
 				flags: MessageFlag.EPHEMERAL,
 			},
 		};
-	}
+    }
+
+    return NextResponse.json({ error: "unable to process command" }, { status: 500 })
 }
 
 const DISCORD_RAW_PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY!;
@@ -73,5 +80,5 @@ async function verifyRequest(req: NextRequest) {
 	if (!signature || !timestamp) {
 		return false;
 	}
-	await verifyKey(body, signature, timestamp, DISCORD_RAW_PUBLIC_KEY);
+	return await verifyKey(body, signature, timestamp, DISCORD_RAW_PUBLIC_KEY);
 }
