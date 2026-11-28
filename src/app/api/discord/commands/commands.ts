@@ -34,7 +34,7 @@ export const Debug: Command = {
 	name: "debug",
 	description: "Display debug information for testing purposes.",
 	allowedRoles: [everyone],
-	action: (i) => {
+	action: (_i) => {
 		return {
 			content: `Debug information:\nDate: ${new Date(Date.now())}`,
 		};
@@ -46,13 +46,23 @@ export const ScheduledMessages: Command = {
 	description: "Displays all of the currently scheduled messages.",
 	allowedRoles: [everyone],
 	placeholderText: "Fetching scheduled messages...",
-	deferredAction: (i) => {
+	deferredAction: (_i) => {
 		return {
 			content: "No scheduled messages at this time",
 		};
 	},
 };
 
-var Commands: Command[] = [Help];
+export const Send: Command = {
+    name: "send",
+    description: "Sends the latest queued message for an event to the public channel",
+    allowedRoles: [everyone],
+    placeholderText: "Sending message...",
+    deferredAction: (_i) => {
+        return {content: ""}
+    }
+}
+
+var Commands: Command[] = [Ping, Help, Debug, ScheduledMessages];
 
 export default Commands;
