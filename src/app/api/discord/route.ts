@@ -15,11 +15,11 @@ import {
 const DISCORD_APP_ID = process.env.DISCORD_APP_ID;
 
 export async function POST(req: NextRequest) {
-	if (!(await verifyRequest(req))) {
+	const body = await req.text();
+	if (!(await verifyRequest(req, body))) {
 		return NextResponse.json({ error: "invalid signature" }, { status: 401 });
 	}
-
-	const request = (await req.json()) as InteractionRequest;
+	const request = JSON.parse(body) as InteractionRequest;
 	switch (request.type) {
 		case InteractionType.PING:
 			return NextResponse.json({ type: InteractionType.PING });
@@ -27,8 +27,13 @@ export async function POST(req: NextRequest) {
 			const response = handleCommand(request);
 			return response instanceof NextResponse
 				? response
-				: NextResponse.json(response)
+				: NextResponse.json(response);
 		}
+		default:
+			return NextResponse.json(
+				{ error: "unsupported interaction type" },
+				{ status: 400 },
+			);
 	}
 }
 
@@ -38,12 +43,14 @@ function handleCommand(
 	const command = Commands.find((c) => c.name === request.data.name);
 	if (!command) {
 		return NextResponse.json({ error: "command not found" }, { status: 404 });
-    }
-    const callerCanUseCommand = command.allowedRoles.some((allowed) => request.member?.roles.includes(allowed))
-    if (!callerCanUseCommand) {
-        return NextResponse.json({}, { status: 403 })
-    }
-    
+	}
+	const callerCanUseCommand = command.allowedRoles.some((allowed) =>
+		request.member?.roles.includes(allowed),
+	);
+	if (!callerCanUseCommand) {
+		return NextResponse.json({}, { status: 403 });
+	}
+
 	if ("action" in command) {
 		return {
 			type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -57,6 +64,11 @@ function handleCommand(
 			fetch(interactionUrl, {
 				method: "PATCH",
 				body: JSON.stringify(data),
+				headers: {
+					"Content-Type": "application/json",
+				},
+			}).catch((rej) => {
+				console.error("Error sending deferred response to Discord: ", rej);
 			});
 		});
 
@@ -67,16 +79,18 @@ function handleCommand(
 				flags: MessageFlag.EPHEMERAL,
 			},
 		};
-    }
+	}
 
-    return NextResponse.json({ error: "unable to process command" }, { status: 500 })
+	return NextResponse.json(
+		{ error: "unable to process command" },
+		{ status: 500 },
+	);
 }
 
 const DISCORD_RAW_PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY!;
-async function verifyRequest(req: NextRequest) {
+async function verifyRequest(req: NextRequest, body: string) {
 	const signature = req.headers.get("x-signature-ed25519");
 	const timestamp = req.headers.get("x-signature-timestamp");
-	const body = await req.text();
 	if (!signature || !timestamp) {
 		return false;
 	}

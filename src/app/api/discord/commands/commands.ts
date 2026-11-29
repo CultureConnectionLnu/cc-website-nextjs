@@ -1,12 +1,10 @@
 import { type Command } from "./types";
 
 const guild_id = process.env.DISCORD_GUILD_ID!;
-const everyone = guild_id;
-
 export const Ping: Command = {
 	name: "ping",
 	description: "Responds with pong. Checks that the bot is alive.",
-	allowedRoles: [everyone],
+	allowedRoles: [],
 	action: (_i) => {
 		return {
 			content: "pong!",
@@ -17,7 +15,7 @@ export const Ping: Command = {
 export const Help: Command = {
 	name: "help",
 	description: "Show information about the commands for this bot.",
-	allowedRoles: [everyone],
+	allowedRoles: [],
 	action: (_i) => {
 		const cmdStrings = Commands.map(
 			(c) => `- ${c.name}: ${c.description}`,
@@ -33,7 +31,7 @@ export const Help: Command = {
 export const Debug: Command = {
 	name: "debug",
 	description: "Display debug information for testing purposes.",
-	allowedRoles: [everyone],
+	allowedRoles: [],
 	action: (_i) => {
 		return {
 			content: `Debug information:\nDate: ${new Date(Date.now())}`,
@@ -44,7 +42,7 @@ export const Debug: Command = {
 export const ScheduledMessages: Command = {
 	name: "scheduled-messages",
 	description: "Displays all of the currently scheduled messages.",
-	allowedRoles: [everyone],
+	allowedRoles: [],
 	placeholderText: "Fetching scheduled messages...",
 	deferredAction: (_i) => {
 		return {
@@ -54,14 +52,15 @@ export const ScheduledMessages: Command = {
 };
 
 export const Send: Command = {
-    name: "send",
-    description: "Sends the latest queued message for an event to the public channel",
-    allowedRoles: [everyone],
-    placeholderText: "Sending message...",
-    deferredAction: (_i) => {
-        return {content: ""}
-    }
-}
+	name: "send",
+	description:
+		"Sends the latest queued message for an event to the public channel",
+	allowedRoles: [],
+	placeholderText: "Sending message...",
+	deferredAction: (_i) => {
+		return { content: "" };
+	},
+};
 
 var Commands: Command[] = [Ping, Help, Debug, ScheduledMessages];
 
