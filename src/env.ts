@@ -7,9 +7,13 @@ export const env = createEnv({
 		CLERK_WEBHOOK_SECRET: z.string().min(1),
 		QR_JWT_SECRET: z.string().min(1),
 		PICTURE_API_URL: z.string().url().optional(),
+		// Variables for resend email service
 		RESEND_API_KEY: z.string().min(1),
 		NOTIFICATION_EMAIL: z.string().email(),
 		CONTACT_TARGET_EMAIL: z.string().email(),
+		// Variables for discord interactions API
+		DISCORD_PUBLIC_KEY: z.string().trim().min(1),
+		DISCORD_APPLICATION_ID: z.string().trim().min(1),
 	},
 
 	client: {
@@ -39,13 +43,18 @@ export const env = createEnv({
 	 * @link https://env.t3.gg/docs/nextjs# Verfügbarmachen von Umgebungsvariablen für die Runtime
 	 */
 	runtimeEnv: {
-		// Server-side variables
+		// --- Server-side variables ---
 		CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
 		CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET,
 		QR_JWT_SECRET: process.env.QR_JWT_SECRET,
-		PICTURE_API_URL: process.env.PICTURE_API_URL,
+        PICTURE_API_URL: process.env.PICTURE_API_URL,
+        RESEND_API_KEY: process.env.RESEND_API_KEY,
+		NOTIFICATION_EMAIL: process.env.NOTIFICATION_EMAIL,
+        CONTACT_TARGET_EMAIL: process.env.CONTACT_TARGET_EMAIL,
+        DISCORD_APPLICATION_ID: process.env.DISCORD_APPLICATION_ID,
+		DISCORD_PUBLIC_KEY: process.env.DISCORD_PUBLIC_KEY,
 
-		// Client-side variables
+		// --- Client-side variables ---
 		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
 			process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
 		NEXT_PUBLIC_CLERK_SIGN_IN_URL: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
@@ -59,9 +68,7 @@ export const env = createEnv({
 		NEXT_PUBLIC_GOOGLE_DRIVE_ROOT_FOLDER_ID:
 			process.env.NEXT_PUBLIC_GOOGLE_DRIVE_ROOT_FOLDER_ID,
 		NEXT_PUBLIC_API_DISCORD_URL: process.env.NEXT_PUBLIC_API_DISCORD_URL,
-		RESEND_API_KEY: process.env.RESEND_API_KEY,
-		NOTIFICATION_EMAIL: process.env.NOTIFICATION_EMAIL,
-		CONTACT_TARGET_EMAIL: process.env.CONTACT_TARGET_EMAIL,
+
 	},
 
 	/**

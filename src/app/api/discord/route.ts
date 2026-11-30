@@ -12,7 +12,7 @@ import {
 	MessageFlag,
 } from "./commands/types";
 
-const DISCORD_APP_ID = process.env.DISCORD_APP_ID;
+const DISCORD_APPLICATION_ID = process.env.DISCORD_APP_ID;
 
 export async function POST(req: NextRequest) {
 	const body = await req.text();
@@ -48,7 +48,12 @@ function handleCommand(
 		request.member?.roles.includes(allowed),
 	);
 	if (!callerCanUseCommand) {
-		return NextResponse.json({}, { status: 403 });
+		return {
+			type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+			data: {
+				content: "You do not have the required roles to use this command.",
+			},
+		};
 	}
 
 	if ("action" in command) {
@@ -58,7 +63,7 @@ function handleCommand(
 		};
 	}
 	if ("deferredAction" in command) {
-		const interactionUrl = `https://discord.com/api/v10/webhooks/${DISCORD_APP_ID}/${request.token}/messages/@original`;
+		const interactionUrl = `https://discord.com/api/v10/webhooks/${DISCORD_APPLICATION_ID}/${request.token}/messages/@original`;
 		after(() => {
 			const data = command.deferredAction(request);
 			fetch(interactionUrl, {
