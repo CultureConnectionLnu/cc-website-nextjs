@@ -103,25 +103,24 @@ export const MessageFlag = {
 /* --- Scheduled discord messages --- */
 
 export const MessageInterval = ["Date", "Weekly"] as const;
-export type MessageInterval = typeof MessageInterval[number];
+export type MessageInterval = (typeof MessageInterval)[number];
 
 export const ScheduledMessageContent = z.looseObject({
-    content: z.string().trim().min(1).max(2000),
-    flags: z.number().optional(),
-})
+	content: z.string().trim().min(1).max(2000),
+	flags: z.number().optional(),
+});
 
 export const ScheduledDiscordMessage = z.looseObject({
-    id: z.number(),
-    name: z.string().trim().min(1),
-    enabled: z.boolean(),
-    
-    interval: z.enum(MessageInterval),
-    scheduledTime: z.iso.datetime(),
-    nextScheduledAt: z.iso.datetime(),
+	id: z.number(),
+	name: z.string().trim().min(1),
+	enabled: z.boolean(),
 
-    committeeChannelID: z.string().trim().min(1),
-    committeeChannelMessage: ScheduledMessageContent,
-    responseChannelID: z.string().trim().min(1),
-    responseChannelMessage: ScheduledMessageContent,
-})
+	interval: z.enum(MessageInterval),
+	scheduledTime: z.iso.datetime(),
+	nextScheduledAt: z.iso.datetime(),
 
+	committeeChannelID: z.string().trim().min(1),
+	committeeChannelMessage: ScheduledMessageContent,
+	responseChannelID: z.string().trim().min(1),
+	responseChannelMessage: ScheduledMessageContent,
+});
