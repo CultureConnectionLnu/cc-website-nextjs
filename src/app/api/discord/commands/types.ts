@@ -3,6 +3,7 @@ import type {
 	InteractionType,
 	MessageComponent,
 } from "discord-interactions";
+import z from "zod";
 
 /* --- Command types --- */
 
@@ -76,7 +77,6 @@ export type InteractionResponse = {
 };
 
 export type ResponseData = {
-	tts?: boolean;
 	content?: string;
 	flags?: MessageFlag;
 	components?: MessageComponent[];
@@ -99,3 +99,29 @@ export const MessageFlag = {
 	HAS_SNAPSHOT: 1 << 14,
 	IS_COMPONENTS_V2: 1 << 15,
 } as const;
+
+/* --- Scheduled discord messages --- */
+
+export const MessageInterval = ["Date", "Weekly"] as const;
+export type MessageInterval = typeof MessageInterval[number];
+
+export const ScheduledMessageContent = z.looseObject({
+    content: z.string().trim().min(1).max(2000),
+    flags: z.number().optional(),
+})
+
+export const ScheduledDiscordMessage = z.looseObject({
+    id: z.number(),
+    name: z.string().trim().min(1),
+    enabled: z.boolean(),
+    
+    interval: z.enum(MessageInterval),
+    scheduledTime: z.iso.datetime(),
+    nextScheduledAt: z.iso.datetime(),
+
+    committeeChannelID: z.string().trim().min(1),
+    committeeChannelMessage: ScheduledMessageContent,
+    responseChannelID: z.string().trim().min(1),
+    responseChannelMessage: ScheduledMessageContent,
+})
+
