@@ -10,7 +10,6 @@
 	"scripts": {
 		"dev": "next dev",
 		"build": "next build",
-		"prestart": "node scripts/check-backup.mjs",
 		"start": "next start",
 		"lint": "npx @biomejs/biome lint --write",
 		"lint-check": "npx @biomejs/biome lint",

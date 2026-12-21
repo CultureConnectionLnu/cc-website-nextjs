@@ -27,16 +27,17 @@ export async function backup() {
     const backup_datetime = new Date().toISOString();
     const backup_dir = `/tmp/backup-${backup_datetime}`;
     const staging_dir = `${backup_dir}/files`
-    const tarball = `${backup_dir}/backup-${backup_datetime}.tar.gz`;
+    const tarball_name = `backup-${backup_datetime}.tar.gz`;
+    const tarball = `${backup_dir}/${tarball_name}`;
 
     try {
-        fs.cpSync(app_data, backup_dir, {
+        fs.cpSync(app_data, staging_dir, {
             recursive: true,
             filter: (src) => !/\.db(-wal|-shm)?$/.test(src),
         });
         await backup_sqlite(staging_dir);
         await make_tarball(staging_dir, tarball);
-        await upload_backup(env, backup_dir, tarball);
+        await upload_backup(env, backup_dir, tarball_name);
     } finally {
         cleanup(backup_dir);
     }
@@ -69,7 +70,7 @@ async function make_tarball(staging_dir: string, tarball: string) {
         .then((_) => console.log(`Backup created at ${tarball}`));
 }
 
-async function upload_backup(env: Env, backup_dir: string, tarball: string) {
+async function upload_backup(env: Env, backup_dir: string, tarball_name: string) {
     const s3 = new S3Client({
         region: env.AWS_DEFAULT_REGION,
         endpoint: env.BACKUP_R2_URL,
@@ -83,18 +84,18 @@ async function upload_backup(env: Env, backup_dir: string, tarball: string) {
         client: s3,
         params: {
             Bucket: env.BACKUP_BUCKET_NAME,
-            Key: tarball,
-            Body: fs.createReadStream(`${backup_dir}/${tarball}`),
+            Key: tarball_name,
+            Body: fs.createReadStream(`${backup_dir}/${tarball_name}`),
             ContentType: "application/gzip",
         },
     });
     await upload.done();
 
     console.log(
-        `Backup uploaded to ${process.env.BACKUP_BUCKET_NAME}/${tarball}`,
+        `Backup uploaded to ${env.BACKUP_BUCKET_NAME}/${tarball_name}`,
     );
 }
 
 function cleanup(backup_dir: string) {
-    fs.rmSync(backup_dir, { recursive: true });
+    fs.rmSync(backup_dir, { recursive: true, force: true });
 }
