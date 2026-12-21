@@ -1,71 +1,88 @@
-import tar from "tar";
-import sqlite from "node:sqlite";
+import * as tar from "tar";
 import fs from "node:fs";
 import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
+import Sqlite from "better-sqlite3";
+import z from "zod";
 
 const RAILWAY_DATA_DIR = "/app/data";
 const DB_NAME = "achievements.db";
 
 const app_data = process.env.DATA_DIR ?? RAILWAY_DATA_DIR;
-const backup_datetime = new Date().toISOString();
-const backup_dir = `/tmp/backup-${backup_datetime}`;
-const tarball = `backup-${backup_datetime}.tar.gz`;
 
-const s3 = new S3Client({
-    region: process.env.AWS_DEFAULT_REGION,
-    endpoint: process.env.BACKUP_R2_URL,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    },
+const Env = z.object({
+    AWS_DEFAULT_REGION: z.string().min(1),
+    BACKUP_R2_URL: z.url(),
+    AWS_ACCESS_KEY_ID: z.string().min(1),
+    AWS_SECRET_ACCESS_KEY: z.string().min(1),
+    BACKUP_BUCKET_NAME: z.string().min(1),
 });
 
+type Env = z.infer<typeof Env>;
+
 export async function backup() {
+    // throw if the required environment variables are not set
+    const env = Env.parse(process.env);
+    
+    const backup_datetime = new Date().toISOString();
+    const backup_dir = `/tmp/backup-${backup_datetime}`;
+    const staging_dir = `${backup_dir}/files`
+    const tarball = `${backup_dir}/backup-${backup_datetime}.tar.gz`;
+
     try {
         fs.cpSync(app_data, backup_dir, {
             recursive: true,
             filter: (src) => !/\.db(-wal|-shm)?$/.test(src),
         });
-        await backup_sqlite();
-        await make_tarball();
-        await upload_backup();
-    } catch (err) {
-        console.error("Error during backup:", err);
+        await backup_sqlite(staging_dir);
+        await make_tarball(staging_dir, tarball);
+        await upload_backup(env, backup_dir, tarball);
     } finally {
-        cleanup();
+        cleanup(backup_dir);
     }
 }
 
-async function backup_sqlite() {
-    const db = new sqlite.DatabaseSync(`${app_data}/${DB_NAME}`);
+async function backup_sqlite(staging_dir: string) {
+    const db = new Sqlite(`${app_data}/${DB_NAME}`, {
+        readonly: true,
+        fileMustExist: true,
+    });
     try {
         // sqlite backup command copies atomically
-        await sqlite.backup(db, `${backup_dir}/${DB_NAME}`);
+        await db.backup(`${staging_dir}/${DB_NAME}`);
     } finally {
         db.close();
     }
 }
 
-async function make_tarball() {
+async function make_tarball(staging_dir: string, tarball: string) {
     // create a tarball of the backup directory
     await tar
         .create(
             {
                 gzip: true,
-                file: `/tmp/${tarball}`,
-                cwd: backup_dir
+                file: tarball,
+                cwd: staging_dir,
             },
             ["."],
         )
-        .then((_) => console.log(`Backup created at ${backup_dir}/${tarball}`));
+        .then((_) => console.log(`Backup created at ${tarball}`));
 }
 
-async function upload_backup() {
+async function upload_backup(env: Env, backup_dir: string, tarball: string) {
+    const s3 = new S3Client({
+        region: env.AWS_DEFAULT_REGION,
+        endpoint: env.BACKUP_R2_URL,
+        credentials: {
+            accessKeyId: env.AWS_ACCESS_KEY_ID,
+            secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+        },
+    });
+
     const upload = new Upload({
         client: s3,
         params: {
-            Bucket: process.env.BACKUP_BUCKET_NAME,
+            Bucket: env.BACKUP_BUCKET_NAME,
             Key: tarball,
             Body: fs.createReadStream(`${backup_dir}/${tarball}`),
             ContentType: "application/gzip",
@@ -78,7 +95,6 @@ async function upload_backup() {
     );
 }
 
-function cleanup() {
-    fs.rmdirSync(backup_dir, { recursive: true });
-    fs.rmdirSync(`${backup_dir}/${tarball}`, { recursive: true });
+function cleanup(backup_dir: string) {
+    fs.rmSync(backup_dir, { recursive: true });
 }
