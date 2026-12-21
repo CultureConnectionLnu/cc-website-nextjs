@@ -1,8 +1,8 @@
-import * as tar from "tar";
 import fs from "node:fs";
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import Sqlite from "better-sqlite3";
+import * as tar from "tar";
 import z from "zod";
 
 const RAILWAY_DATA_DIR = "/app/data";
@@ -38,8 +38,8 @@ const s3 = new S3Client({
 const HOUR = 60 * 60 * 1000;
 
 export async function scheduleBackups() {
-    // don't schedule backups in development mode to avoid unnecessary S3 usage and dev data being uploaded
-    if (process.env.NODE_ENV !== "production") return;
+	// don't schedule backups in development mode to avoid unnecessary S3 usage and dev data being uploaded
+	if (process.env.NODE_ENV !== "production") return;
 	try {
 		await backupIfDue();
 	} catch (err) {
