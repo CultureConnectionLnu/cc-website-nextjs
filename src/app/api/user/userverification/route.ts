@@ -1,8 +1,8 @@
+import { NextResponse } from "next/server";
+import z from "zod";
 import { withAuth } from "@/lib/auth";
 import { DataStore } from "@/lib/dataStore";
 import { VerificationRequests } from "@/types/user/verification";
-import { NextResponse } from "next/server";
-import z from "zod";
 
 const verificationFile = new DataStore(
 	"MemberVerification.json",
