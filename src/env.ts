@@ -9,13 +9,13 @@ export const env = createEnv({
 		PICTURE_API_URL: z.url().optional(),
 		RESEND_API_KEY: z.string().min(1),
 		NOTIFICATION_EMAIL: z.email(),
-        CONTACT_TARGET_EMAIL: z.email(),
-        // backup endpoint variables
-        AWS_DEFAULT_REGION: z.string().min(1),
-    	BACKUP_ENDPOINT_URL: z.url(),
-    	AWS_ACCESS_KEY_ID: z.string().min(1),
-    	AWS_SECRET_ACCESS_KEY: z.string().min(1),
-    	BACKUP_BUCKET_NAME: z.string().min(1),
+		CONTACT_TARGET_EMAIL: z.email(),
+		// backup endpoint variables
+		AWS_DEFAULT_REGION: z.string().min(1),
+		BACKUP_ENDPOINT_URL: z.url(),
+		AWS_ACCESS_KEY_ID: z.string().min(1),
+		AWS_SECRET_ACCESS_KEY: z.string().min(1),
+		BACKUP_BUCKET_NAME: z.string().min(1),
 	},
 
 	client: {
@@ -49,16 +49,16 @@ export const env = createEnv({
 		CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
 		CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET,
 		QR_JWT_SECRET: process.env.QR_JWT_SECRET,
-        PICTURE_API_URL: process.env.PICTURE_API_URL,
-        RESEND_API_KEY: process.env.RESEND_API_KEY,
+		PICTURE_API_URL: process.env.PICTURE_API_URL,
+		RESEND_API_KEY: process.env.RESEND_API_KEY,
 		NOTIFICATION_EMAIL: process.env.NOTIFICATION_EMAIL,
 		CONTACT_TARGET_EMAIL: process.env.CONTACT_TARGET_EMAIL,
 
-        AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION,
-    	BACKUP_ENDPOINT_URL: process.env.BACKUP_ENDPOINT_URL,
-    	AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-    	AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-    	BACKUP_BUCKET_NAME: process.env.BACKUP_BUCKET_NAME,
+		AWS_DEFAULT_REGION: process.env.AWS_DEFAULT_REGION,
+		BACKUP_ENDPOINT_URL: process.env.BACKUP_ENDPOINT_URL,
+		AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+		AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+		BACKUP_BUCKET_NAME: process.env.BACKUP_BUCKET_NAME,
 
 		// Client-side variables
 		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:

@@ -10,7 +10,6 @@ const DB_NAME = "achievements.db";
 
 const app_data = process.env.DATA_DIR ?? RAILWAY_DATA_DIR;
 
-
 function getStorage() {
 	const s3 = new S3Client({
 		region: env.AWS_DEFAULT_REGION!,
